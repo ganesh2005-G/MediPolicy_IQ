@@ -78,13 +78,21 @@ The React interface is a separate frontend. Its end-to-end integration with the 
 
 ## Docker
 
-To start the backend and Streamlit services defined in the nested Compose file:
+Both Compose stacks require secrets from the environment. For the root stack, copy `.env.example` to `.env`, set a unique `SECRET_KEY` and `POSTGRES_PASSWORD`, then run:
+
+```bash
+docker compose up --build
+```
+
+The root stack exposes the backend on port 8000 and uses PostgreSQL and Redis; it does not include a frontend. The nested Streamlit stack can be started with:
 
 ```bash
 docker compose -f docker/docker-compose.yml up --build
 ```
 
-This stack exposes the backend on port 8000 and Streamlit on port 8501. The root `docker-compose.yml` defines a different stack with PostgreSQL, Redis, and the backend; it does not include a frontend. Review the environment configuration before running either stack.
+Set `SECRET_KEY` in the environment before starting that stack. It exposes the backend on port 8000 and Streamlit on port 8501.
+
+For local API development, the backend can generate a process-local signing key when `SECRET_KEY` is not set. That key changes on restart, so set a stable high-entropy value in an untracked `backend/.env` file if persistent local sessions are needed. Never commit populated environment files.
 
 ## Tests
 
@@ -98,9 +106,9 @@ The workflow and tests were inspected but not executed as part of this documenta
 
 ## Configuration and security
 
-Do not commit real API keys, passwords, or signing keys. The repository currently contains tracked environment/configuration files with secret-like defaults. Any value that has ever been used as a real credential should be rotated. Removing a file from a branch does not remove it from Git history; history cleanup requires a separate, deliberate process.
+Do not commit real API keys, passwords, or signing keys. The application now generates a random process-local signing key for development and expects a stable key through the environment for deployments. Any value that has ever been used as a real credential should be rotated. Removing a file from a branch does not remove it from Git history; history cleanup requires a separate, deliberate process.
 
-Use local environment variables or an untracked local environment file for secrets. The checked-in database file should also be reviewed before distribution to confirm it contains only synthetic data.
+The checked-in database file should be reviewed before distribution to confirm it contains only synthetic data.
 
 ## Limitations
 
