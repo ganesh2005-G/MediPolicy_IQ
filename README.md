@@ -1,121 +1,107 @@
-# MediPolicy_IQ 🏥
+# MediPolicy IQ
 
-**MediPolicy_IQ** is an enterprise-grade AI-powered Healthcare Insurance & Claims Intelligence Platform. It automates the complete insurance claim lifecycle (claims adjudication, eligibility verification, dynamic policy rule evaluation, OCR invoice & prescription extraction, medical coding ICD-10/CPT checks, multi-policy Coordination of Benefits (COB), claim decisioning, fraud risk scoring, and RAG policy Q&A assistant).
+MediPolicy IQ is a healthcare claims and policy workflow prototype. The repository contains a FastAPI backend, a Streamlit dashboard, and a separate React/Vite frontend. The documented features should be treated as prototype functionality; this repository does not establish clinical, regulatory, or production readiness.
 
----
+## Repository components
 
-## 🌟 Key Highlights & Features
+- `backend/`: FastAPI routes, SQLAlchemy models and services, OCR/RAG code, and backend tests
+- `frontend/`: Streamlit dashboard and API client
+- `frontend-react/`: React/Vite interface
+- `docker/docker-compose.yml`: backend and Streamlit services
+- `docker-compose.yml`: backend, PostgreSQL, and Redis services; it does not start a frontend
 
-- **FastAPI Backend**: Layered clean architecture with Repository Pattern, Pydantic schemas, and SQLAlchemy ORM.
-- **Dynamic Policy Rule Engine**: Database-driven policy configurations (deductibles, co-pays, sub-limits, non-network penalties, cosmetic exclusions).
-- **Multi-Policy Coordination of Benefits (COB)**: Primary vs. Secondary insurance liability split calculator.
-- **Explainable AI Fraud Detection**: Risk scoring model (0-100) analyzing billing anomalies, diagnosis-to-length-of-stay deviations, and overbilled CPT procedures.
-- **Document OCR Suite**: Data extraction from medical invoices, prescriptions, and insurance cards into structured JSON format.
-- **Policy RAG Assistant**: Natural language Q&A interface for instant policy clause verification.
-- **Interactive Streamlit Dashboard**: Analytics, claims entry, OCR workspace, rule editor, and fraud dashboard.
-- **Dockerized & CI/CD Ready**: Docker Compose setup and GitHub Actions testing workflow.
+The code includes claim, policy, patient, analytics, OCR, and RAG areas. Any automated decision, fraud score, or policy answer should be reviewed as a prototype result.
 
----
+## Technology
 
-## 📁 Repository Structure
+- Python, FastAPI, Pydantic, SQLAlchemy, and pytest
+- Streamlit, pandas, and Plotly
+- React, Vite, and TypeScript
+- Docker Compose
+- SQLite by default, with a separate Compose configuration for PostgreSQL and Redis
 
-```text
-MediPolicy_IQ/
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── dependencies/   # Auth & RBAC dependencies
-│   │   │   ├── routes/         # Auth, Patients, Policies, Claims, OCR, RAG, Analytics
-│   │   │   └── router.py
-│   │   ├── ai/                 # RAG Policy Assistant
-│   │   ├── core/               # App config, security, logging, constants
-│   │   ├── database/           # Engine, sessions, base, seed
-│   │   ├── models/             # SQLAlchemy ORM models
-│   │   ├── schemas/            # Pydantic schemas
-│   │   ├── repositories/       # Generic Base Repository
-│   │   ├── services/           # Claim service, COB, Fraud, Medical coding
-│   │   ├── ocr/                # Document OCR parser
-│   │   ├── rules/              # Dynamic Policy Rule Engine
-│   │   └── main.py             # FastAPI entrypoint
-│   ├── tests/                  # Pytest test suite
-│   ├── requirements.txt
-│   └── .env
-├── frontend/
-│   ├── pages/                  # Streamlit multi-page layout
-│   ├── services/               # API client wrapper
-│   └── streamlit_app.py        # Streamlit entrypoint
-├── docker/
-│   ├── Dockerfile
-│   └── docker-compose.yml
-├── .github/
-│   └── workflows/ci-cd.yml
-└── README.md
-```
+## Run the backend locally
 
----
+From the repository root:
 
-## 🚀 Quick Start Guide
-
-### 1. Prerequisites
-- Python 3.12+
-- Docker & Docker Compose (Optional)
-
-### 2. Local Setup & Execution
-
-#### A. Backend (FastAPI)
 ```bash
 cd backend
-
-# Create virtual environment
-python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
-
-# Install requirements
-pip install -r requirements.txt
-
-# Run FastAPI server (Auto-creates SQLite DB & seeds initial sample data)
-uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+python -m venv .venv
 ```
-- Swagger Documentation: `http://127.0.0.1:8000/docs`
-- Health Check: `http://127.0.0.1:8000/`
 
-#### B. Frontend (Streamlit)
-Open a separate terminal window:
+Activate the environment and install dependencies:
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+```powershell
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Start the API from the `backend/` directory:
+
+```bash
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+The API documentation is available at `http://127.0.0.1:8000/docs`.
+
+## Run a frontend
+
+### Streamlit
+
+In a second terminal, from the repository root:
+
 ```bash
 cd frontend
-
-# Activate virtual environment
-..\backend\venv\Scripts\activate
-
-# Launch Streamlit dashboard
 streamlit run streamlit_app.py
 ```
-- Streamlit Web UI: `http://localhost:8501`
 
----
+The dashboard calls the backend API. Some dashboard cards and charts are currently populated with fixed demonstration values, so they should not be presented as measured production analytics.
 
-## 🧪 Running Unit Tests
+### React/Vite
 
-Run the backend Pytest test suite:
+In a second terminal, from the repository root:
+
 ```bash
-cd backend
-python -m pytest tests/
+cd frontend-react
+npm ci
+npm run dev
 ```
 
----
+The React interface is a separate frontend. Its end-to-end integration with the backend was not verified during this review.
 
-## 🐳 Docker Deployment
+## Docker
 
-To build and launch both Backend and Frontend via Docker Compose:
+To start the backend and Streamlit services defined in the nested Compose file:
+
 ```bash
-docker-compose -f docker/docker-compose.yml up --build
+docker compose -f docker/docker-compose.yml up --build
 ```
-- Backend: `http://localhost:8000`
-- Frontend: `http://localhost:8501`
 
+This stack exposes the backend on port 8000 and Streamlit on port 8501. The root `docker-compose.yml` defines a different stack with PostgreSQL, Redis, and the backend; it does not include a frontend. Review the environment configuration before running either stack.
 
----
+## Tests
 
+The repository includes a GitHub Actions workflow that installs `backend/requirements.txt` and runs:
+
+```bash
+python -m pytest backend/tests
+```
+
+The workflow and tests were inspected but not executed as part of this documentation change. No test result is claimed here.
+
+## Configuration and security
+
+Do not commit real API keys, passwords, or signing keys. The repository currently contains tracked environment/configuration files with secret-like defaults. Any value that has ever been used as a real credential should be rotated. Removing a file from a branch does not remove it from Git history; history cleanup requires a separate, deliberate process.
+
+Use local environment variables or an untracked local environment file for secrets. The checked-in database file should also be reviewed before distribution to confirm it contains only synthetic data.
+
+## Limitations
+
+This is a prototype repository. The presence of API routes, dashboards, Docker files, and tests does not by itself demonstrate correctness, security, clinical suitability, or measured AI performance. Validate the implementation and use synthetic data for demos.
