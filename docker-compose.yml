@@ -1,13 +1,11 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
     container_name: medipolicy_db
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres_secure_password_123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your environment}
       POSTGRES_DB: medipolicy_iq
     ports:
       - "5432:5432"
@@ -22,7 +20,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: medipolicy_cache
-    restart: always
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
@@ -38,7 +36,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: medipolicy_api
-    restart: always
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
@@ -47,10 +45,11 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres_secure_password_123@postgres:5432/medipolicy_iq
-      - REDIS_URL=redis://redis:6379/0
-      - ENVIRONMENT=production
-      - LOG_LEVEL=INFO
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your environment}@postgres:5432/medipolicy_iq
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in your environment}
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
     volumes:
       - ./backend/app/static:/app/app/static
     healthcheck:
